@@ -44,3 +44,30 @@ stateDiagram-v2
 ```
 
 Нийт 13 шилжилт (IDLE 4, READY 5, SOLD_OUT 4) + эхлэлийн 2. Аль ч төлөвт `refill(n)` [n <= 0] нь өөрчлөлтгүй (false), үүнийг хүснэгтэд нэмэлт мөрөөр тэмдэглэв.
+
+## Хэсэг B: Шилжилтийн хүснэгт ба тестүүд
+
+| № | Эх төлөв | Event | Guard | Очих төлөв | Тестийн нэр |
+|---|---|---|---|---|---|
+| S1 | [*] | new GumballMachine(n) | n > 0 | IDLE | `init_positive_goesToIdle` |
+| S2 | [*] | new GumballMachine(n) | n == 0 | SOLD_OUT | `init_zero_goesToSoldOut` |
+| 1 | IDLE | insertCoin | — | READY | `idle_insertCoin_goesToReady` |
+| 2 | IDLE | ejectCoin | — | IDLE | `idle_ejectCoin_ignored` |
+| 3 | IDLE | turnCrank | — | IDLE | `idle_turnCrank_ignored` |
+| 4 | IDLE | refill(n) | n > 0 | IDLE | `idle_refill_staysIdle` |
+| 5 | READY | insertCoin | — | READY | `ready_insertCoin_ignored` |
+| 6 | READY | ejectCoin | — | IDLE | `ready_ejectCoin_goesToIdle` |
+| 7 | READY | turnCrank | gumballs > 1 | IDLE | `ready_turnCrank_manyLeft_goesToIdle` |
+| 8 | READY | turnCrank | gumballs == 1 | SOLD_OUT | `ready_turnCrank_lastOne_goesToSoldOut` |
+| 9 | READY | refill(n) | n > 0 | READY | `ready_refill_staysReady` |
+| 10 | SOLD_OUT | insertCoin | — | SOLD_OUT | `soldOut_insertCoin_rejected` |
+| 11 | SOLD_OUT | ejectCoin | — | SOLD_OUT | `soldOut_ejectCoin_ignored` |
+| 12 | SOLD_OUT | turnCrank | — | SOLD_OUT | `soldOut_turnCrank_ignored` |
+| 13 | SOLD_OUT | refill(n) | n > 0 | IDLE | `soldOut_refill_goesToIdle` |
+| + | дурын | refill(n) | n <= 0 | өөрчлөлтгүй | `any_refillNonPositive_ignored` |
+
+**Үр дүн** (`results/mvn-test-B.txt`): `Tests run: 16, Failures: 0, Errors: 0, Skipped: 0`, бүгд ногоон.
+
+**Тэмдэглэл:** Ubuntu-гийн Maven 3.8.7 хуучин compiler plugin ашиглаж "Source option 5" алдаа өгсөн тул `pom.xml`-д `maven-compiler-plugin 3.11.0`-г тодорхой зааж өгсөн.
+
+**Юу батлав / юу баталж чадахгүй вэ.** Эдгээр тестүүд FSM-ийн 13 шилжилт бүр нэг удаа ажилласан, мөн тус бүр зөв очих төлөв, буцаах утга, үлдэгдэл/dispensed өгч байгааг баталж байна (шилжилтийн 100% хамралт). Гэхдээ тест бүр зөвхөн спецификацид заасан хэдэн утгыг шалгадаг тул `hasCoin` гэх мэт шалгаагүй талбарын буруу утгыг, мөн олон алхамтай дарааллын дараа үүсэх төлөвийг харахгүй. Өөрөөр хэлбэл "шилжилт бүр ажилласан" гэдэг нь "инвариант үргэлж хадгалагдана" гэсэн үг биш.
