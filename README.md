@@ -71,3 +71,20 @@ stateDiagram-v2
 **Тэмдэглэл:** Ubuntu-гийн Maven 3.8.7 хуучин compiler plugin ашиглаж "Source option 5" алдаа өгсөн тул `pom.xml`-д `maven-compiler-plugin 3.11.0`-г тодорхой зааж өгсөн.
 
 **Юу батлав / юу баталж чадахгүй вэ.** Эдгээр тестүүд FSM-ийн 13 шилжилт бүр нэг удаа ажилласан, мөн тус бүр зөв очих төлөв, буцаах утга, үлдэгдэл/dispensed өгч байгааг баталж байна (шилжилтийн 100% хамралт). Гэхдээ тест бүр зөвхөн спецификацид заасан хэдэн утгыг шалгадаг тул `hasCoin` гэх мэт шалгаагүй талбарын буруу утгыг, мөн олон алхамтай дарааллын дараа үүсэх төлөвийг харахгүй. Өөрөөр хэлбэл "шилжилт бүр ажилласан" гэдэг нь "инвариант үргэлж хадгалагдана" гэсэн үг биш.
+
+## Хэсэг C: Мини bounded model checker
+
+`src/test/java/mn/edu/must/sqat/ExplorerTest.java`: гүн 0..5, эхний бохь {0, 1, 3}, event-үүд `insertCoin, ejectCoin, turnCrank, refill(2)`. Гүнийг өсгөж (iterative deepening) хайдаг тул эхний олдсон зөрчил нь хамгийн богино.
+
+Гаралт (`results/checker-bug.txt`):
+
+```
+Checked runs (incl. empty)   : 4095
+Checked non-empty sequences  : 4092
+Violating sequences          : 196
+Shortest counterexample      : start=1, depth=2, seq=[insertCoin, turnCrank] -> state=SOLD_OUT, hasCoin=true, gumballs=0, violated=[I3]
+```
+
+**Хамгийн богино сөрөг жишээ:** эхний бохь = 1, дараалал `[insertCoin, turnCrank]`. Машин `SOLD_OUT` төлөвт `hasCoin == true` хэвээр үлдэж, **I3** зөрчигдсөн.
+
+**Хэсэг B яагаад алдсан бэ.** Яг энэ шилжилтийг (№8) `ready_turnCrank_lastOne_goesToSoldOut` тест ажиллуулсан. Гэвч тест зөвхөн очих төлөв, буцаах утга, үлдэгдэл, dispensed-ийг шалгаж, `hasCoin`-ийг шалгаагүй тул ногоон гарсан. Шилжилтийн хамралт 100% байсан ч assert-ууд инвариантыг бүрэн хамараагүй. Харин checker төлөв бүрт I1–I3-ыг бүхэлд нь шалгадаг тул хоёрхон алхамтай дараалал дээр шууд барьсан.
