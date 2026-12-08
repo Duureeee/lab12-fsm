@@ -143,4 +143,14 @@ class GumballMachineTest {
         assertEquals(State.IDLE, m.getState());
         assertEquals(3, m.getGumballs());
     }
+
+    // ---- Хэсэг D: регресс тест (checker-ийн сөрөг жишээ: start=1, [insertCoin, turnCrank]) ----
+    @Test void regression_start1_insertCoin_turnCrank_coinConsumed() {
+        GumballMachine m = new GumballMachine(1);
+        assertTrue(m.insertCoin());
+        assertTrue(m.turnCrank());
+        assertEquals(State.SOLD_OUT, m.getState());
+        assertEquals(0, m.getGumballs());
+        assertFalse(m.hasCoin());
+    }
 }
